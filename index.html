@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inscrição – Convivência de Jovens 2027</title>
+<meta name="description" content="Faça sua inscrição na Convivência de Jovens 2027.">
+<meta property="og:title" content="Inscrição – Convivência de Jovens 2027">
+<meta property="og:description" content="29 a 31 de janeiro, Chácara Villas. Faça sua inscrição.">
+<meta property="og:image" content="banner.jpg">
+<meta name="theme-color" content="#2B3A8C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <button class="poster" id="btnPoster" aria-label="Ver banner do evento"><img src="banner.jpg" alt="Banner da Convivência de Jovens" onerror="this.closest('.poster').hidden=true"></button>
+    <div>
+      <h1 id="evNome">Convivência de Jovens 2027</h1>
+      <p id="evInfo">De 29/01 a 31/01/2027 – Chácara Villas</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="narrow">
+
+    <div class="aviso" id="avisoConfig" hidden>O formulário ainda não foi ligado ao banco de dados. Avise a organização.</div>
+    <div class="aviso" id="avisoFechado" hidden>As inscrições estão encerradas. Fale com a organização.</div>
+
+    <!-- Formulário -->
+    <form class="card stack" id="form" novalidate>
+      <div>
+        <h2>Faça sua inscrição</h2>
+        <p class="sub">Preencha seus dados. No final, você manda a confirmação pelo WhatsApp para <b class="resp">a organização</b>.</p>
+      </div>
+
+      <div class="field">
+        <label for="fNome">Nome completo</label>
+        <input id="fNome" autocomplete="name" required maxlength="120">
+        <div class="err" id="eNome"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fNasc">Data de nascimento</label>
+          <input id="fNasc" type="date" required>
+          <div class="hint" id="hIdade"></div>
+          <div class="err" id="eNasc"></div>
+        </div>
+        <div class="field">
+          <label for="fTel">Seu WhatsApp (com DDD)</label>
+          <input id="fTel" inputmode="tel" autocomplete="tel" placeholder="(85) 90000-0000" required>
+          <div class="err" id="eTel"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fCpf">CPF <span class="idade">(opcional)</span></label>
+        <input id="fCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+        <div class="hint">Se não tiver agora, pode deixar em branco.</div>
+        <div class="err" id="eCpf"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Como você vai pagar?</span>
+        <div class="seg" role="group" aria-label="Forma de pagamento" id="segForma">
+          <button type="button" data-forma="avista" aria-pressed="true">À vista</button>
+          <button type="button" data-forma="parcelado" aria-pressed="false">Parcelado</button>
+        </div>
+      </div>
+      <div id="boxParc" class="stack" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="fEntrada">Entrada (R$)</label>
+            <input id="fEntrada" type="number" inputmode="decimal" min="0" step="0.01">
+            <div class="hint" id="hEntrada"></div>
+          </div>
+          <div class="field">
+            <span class="lbl">Restante em</span>
+            <div class="seg seg-sm" role="group" aria-label="Parcelas do restante" id="segRest">
+              <button type="button" data-n="1" aria-pressed="false">1x</button>
+              <button type="button" data-n="2" aria-pressed="false">2x</button>
+              <button type="button" data-n="3" aria-pressed="true">3x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="resumo-pg" id="resumoPg"></div>
+
+      <div class="field">
+        <label for="fObs">Observações <span class="idade">(opcional)</span></label>
+        <textarea id="fObs" rows="2" maxlength="500" placeholder="Ex.: alergia, restrição alimentar, nome do responsável"></textarea>
+      </div>
+
+      <label class="check"><input type="checkbox" id="fAceite"> <span>Autorizo o uso dos meus dados pela organização apenas para a inscrição e o controle do evento.</span></label>
+      <div class="err" id="eAceite" style="margin-top:-10px"></div>
+
+      <button type="submit" class="btn btn-primary btn-lg" id="btnEnviar">Enviar inscrição</button>
+    </form>
+
+    <!-- Sucesso -->
+    <section class="card stack ok-big" id="sucesso" hidden>
+      <div class="selo" aria-hidden="true">✓</div>
+      <div>
+        <h2>Inscrição recebida!</h2>
+        <p class="sub" style="margin:0">Número da sua inscrição</p>
+        <div class="proto" id="proto"></div>
+      </div>
+      <p style="margin:0" id="okTxt">Agora toque no botão abaixo e envie a mensagem para <b class="resp">a organização</b>. Ela responde confirmando sua inscrição.</p>
+      <a class="btn btn-whats" id="btnWhats" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+      <p class="hint" style="color:var(--muted);margin:0;font-size:14px">Guarde o número da inscrição. Os pagamentos são combinados com a organização.</p>
+      <button type="button" class="btn btn-line" id="btnNovo">Fazer outra inscrição</button>
+    </section>
+
+  </div>
+</main>
+
+<dialog id="dlgBanner" class="ver-banner"><form method="dialog"><button style="all:unset;cursor:zoom-out;display:block" aria-label="Fechar banner"><img src="banner.jpg" alt="Banner da Convivência de Jovens"></button></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="assets/comum.js"></script>
+<script>
+(function(){
+"use strict";
+const C = window.Conv, { $, $$, brl, r2, fmtData, soDig } = C;
+let cfg = Object.assign({}, C.CFG_PADRAO);
+let forma = "avista", nRest = 3, enviado = null;
+const sb = C.cliente();
+
+function renderCab(){
+  $("#evNome").textContent = cfg.nome || "Convivência de Jovens 2027";
+  const info=[]; const per=C.periodo(cfg); if(per) info.push(per); if(cfg.local) info.push(cfg.local); if(cfg.valor) info.push("Inscrição "+brl(cfg.valor));
+  $("#evInfo").textContent = info.join(" – ");
+  document.title = "Inscrição – " + (cfg.nome || "Convivência de Jovens 2027");
+  $$(".resp").forEach(e=>e.textContent = cfg.responsavel || "a organização");
+  $("#hEntrada").textContent = "Mínimo de "+brl(C.entradaMin(cfg))+".";
+  const fechado = cfg.inscricoesAbertas === false;
+  $("#avisoFechado").hidden = !fechado;
+  $("#btnEnviar").disabled = fechado || !sb;
+}
+
+function plano(){
+  const total = r2(cfg.valor||0);
+  if(forma==="avista") return [{valor:total,vencimento:"",pago:false,pagoEm:""}];
+  let ent = r2($("#fEntrada").value); const min=C.entradaMin(cfg);
+  if(!(ent>0)) ent=min;
+  const resto = r2(total-ent);
+  return [{valor:ent,vencimento:"",pago:false,pagoEm:""}].concat(C.dividir(Math.max(0,resto),nRest).map(v=>({valor:v,vencimento:"",pago:false,pagoEm:""})));
+}
+function textoPlano(p){
+  if(forma==="avista") return "À vista: "+brl(p[0].valor);
+  const resto=p.slice(1); const iguais=resto.every(x=>x.valor===resto[0].valor);
+  return "Entrada de "+brl(p[0].valor)+" + "+(iguais? resto.length+"x de "+brl(resto[0].valor) : resto.map(x=>brl(x.valor)).join(" + "));
+}
+function renderPlano(){
+  $("#boxParc").hidden = forma!=="parcelado";
+  const p=plano(), min=C.entradaMin(cfg), ent=p[0].valor, total=r2(cfg.valor||0);
+  let extra="";
+  if(forma==="parcelado"){
+    if(ent<min) extra=`<span style="color:var(--due)">A entrada precisa ser de pelo menos ${brl(min)}.</span>`;
+    else if(ent>=total) extra=`<span style="color:var(--due)">A entrada cobre o valor todo. Escolha À vista.</span>`;
+  }
+  $("#resumoPg").innerHTML = total
+    ? `<span>Valor da inscrição: <b>${brl(total)}</b></span><span>${textoPlano(p)}</span>${extra}`
+    : `<span>O valor será informado pela organização.</span>`;
+}
+
+$$("#segForma button").forEach(b=>b.addEventListener("click",()=>{
+  forma=b.dataset.forma; $$("#segForma button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  if(forma==="parcelado" && !$("#fEntrada").value) $("#fEntrada").value = C.entradaMin(cfg);
+  renderPlano();
+}));
+$$("#segRest button").forEach(b=>b.addEventListener("click",()=>{
+  nRest=+b.dataset.n; $$("#segRest button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); renderPlano();
+}));
+$("#fEntrada").addEventListener("input",renderPlano);
+$("#fCpf").addEventListener("input",e=>{ e.target.value=C.mascaraCPF(e.target.value); $("#eCpf").textContent=""; });
+$("#fTel").addEventListener("input",e=>{ e.target.value=C.mascaraTel(e.target.value); $("#eTel").textContent=""; });
+$("#fNasc").addEventListener("input",()=>{
+  const id=C.idade($("#fNasc").value, cfg.data);
+  $("#hIdade").textContent = id===null||id<0||id>120 ? "" : id+" anos no início do evento";
+});
+$("#btnPoster").addEventListener("click",()=>$("#dlgBanner").showModal());
+
+function mensagem(i){
+  const linhas = [
+    "Olá, "+(cfg.responsavel||"organização")+"! Acabei de fazer minha inscrição na "+(cfg.nome||"Convivência de Jovens 2027")+".",
+    "",
+    "*Nº da inscrição:* "+C.protocolo(i.id),
+    "*Nome:* "+i.nome,
+    "*Nascimento:* "+fmtData(i.nascimento),
+    "*WhatsApp:* "+i.telefone
+  ];
+  if(i.cpf) linhas.push("*CPF:* "+i.cpf);
+  linhas.push("*Pagamento:* "+textoPlano(i.parcelas));
+  if(i.obs) linhas.push("*Obs.:* "+i.obs);
+  linhas.push("", "Pode confirmar minha inscrição, por favor?");
+  return linhas.join("\n");
+}
+
+$("#form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(!sb) return;
+  const nome=$("#fNome").value.trim().replace(/\s+/g," "), nasc=$("#fNasc").value, tel=$("#fTel").value.trim(), cpf=C.mascaraCPF($("#fCpf").value);
+  let ok=true;
+  const erro=(id,msg)=>{ $("#"+id).textContent=msg||""; if(msg) ok=false; };
+  erro("eNome", nome.split(" ").length<2 ? "Escreva seu nome completo (nome e sobrenome)." : "");
+  erro("eNasc", !nasc ? "Informe sua data de nascimento." : (nasc>C.hojeISO() ? "A data não pode ser no futuro." : ""));
+  erro("eTel", soDig(tel).length<10 ? "Informe seu WhatsApp com DDD." : "");
+  erro("eCpf", soDig(cpf) && !C.cpfValido(cpf) ? "Esse CPF não parece certo. Confira ou deixe em branco." : "");
+  erro("eAceite", !$("#fAceite").checked ? "Marque a autorização para continuar." : "");
+  const p=plano(), min=C.entradaMin(cfg), total=r2(cfg.valor||0);
+  if(forma==="parcelado" && (p[0].valor<min || p[0].valor>=total)){ ok=false; C.toast("Confira o valor da entrada."); }
+  if(!ok){ const el=document.querySelector(".err:not(:empty)"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+
+  const reg={ id:C.novoId(), nome, nascimento:nasc, cpf: soDig(cpf)?cpf:"", telefone:tel, obs:$("#fObs").value.trim(),
+    forma, parcelas:p, origem:"online" };
+  const btn=$("#btnEnviar"); btn.disabled=true; btn.textContent="Enviando…";
+  const { error } = await sb.from("inscricoes").insert(C.paraBanco(reg));
+  btn.disabled=false; btn.textContent="Enviar inscrição";
+  if(error){
+    console.error(error);
+    C.toast(cfg.inscricoesAbertas===false ? "As inscrições estão encerradas." : "Não foi possível enviar agora. Confira a internet e tente de novo.");
+    return;
+  }
+  enviado=reg;
+  mostrarSucesso();
+});
+
+function mostrarSucesso(){
+  $("#form").hidden=true; $("#sucesso").hidden=false;
+  $("#proto").textContent=C.protocolo(enviado.id);
+  const link=C.linkWhats(cfg.whatsapp, mensagem(enviado));
+  const bw=$("#btnWhats");
+  if(link){
+    bw.hidden=false; bw.href=link;
+    setTimeout(()=>{ try{ window.location.href=link; }catch(e){} }, 1400);
+  } else {
+    bw.hidden=true;
+    $("#okTxt").textContent="A organização vai entrar em contato pelo seu WhatsApp para confirmar.";
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#btnNovo").addEventListener("click",()=>{
+  $("#form").reset(); forma="avista"; nRest=3;
+  $$("#segForma button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.forma==="avista")));
+  $$("#segRest button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.n==="3")));
+  $("#hIdade").textContent=""; $("#sucesso").hidden=true; $("#form").hidden=false; renderPlano();
+});
+
+async function iniciar(){
+  if(!sb){ $("#avisoConfig").hidden=false; renderCab(); renderPlano(); return; }
+  renderCab(); renderPlano();
+  const { data, error } = await sb.from("config").select("dados").eq("id",1).maybeSingle();
+  if(!error && data && data.dados) cfg=Object.assign({}, C.CFG_PADRAO, data.dados);
+  renderCab(); renderPlano();
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel – Convivência de Jovens 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2B3A8C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <button class="poster" id="btnPoster" aria-label="Ver banner do evento"><img src="banner.jpg" alt="Banner da Convivência de Jovens" onerror="this.closest('.poster').hidden=true"></button>
+    <div>
+      <h1 id="evNome">Convivência de Jovens 2027</h1>
+      <p id="evInfo">Controle de inscrições e pagamentos</p>
+      <span class="sync" id="sync">Carregando…</span>
+      <div class="hero-actions" id="heroAcoes" hidden>
+        <button class="btn btn-primary" id="btnNova">+ Nova inscrição</button>
+        <button class="btn btn-ghost" id="btnConfig">Configurar evento</button>
+        <button class="btn btn-ghost" id="btnSair">Sair</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Aviso de configuração -->
+  <div class="card narrow" id="telaSemConfig" hidden>
+    <h2>Falta ligar o Supabase</h2>
+    <p class="sub" style="margin:0">Abra o arquivo <b>config.js</b> e cole a <b>Project URL</b> e a chave <b>anon public</b> do seu projeto no Supabase. O passo a passo está no README.</p>
+  </div>
+
+  <!-- Login -->
+  <form class="card narrow stack" id="telaLogin" hidden novalidate>
+    <div><h2>Entrar no painel</h2><p class="sub" style="margin:0">Acesso só para a organização.</p></div>
+    <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="eLogin"></div>
+    <button class="btn btn-primary btn-lg" id="btnEntrar" type="submit">Entrar</button>
+    <button class="btn btn-line" id="btnEsqueci" type="button">Esqueci minha senha</button>
+  </form>
+
+  <!-- Sem permissão -->
+  <div class="card narrow stack" id="telaNegado" hidden>
+    <div><h2>Acesso não liberado</h2><p class="sub" style="margin:0">O e-mail <b id="negEmail"></b> entrou, mas não está na lista de organizadores. Peça para incluírem esse e-mail na tabela <b>organizadores</b> do Supabase.</p></div>
+    <button class="btn btn-line" id="btnSair2" type="button">Sair</button>
+  </div>
+
+  <!-- Painel -->
+  <div id="telaPainel" hidden>
+    <section class="summary" aria-label="Resumo">
+      <div class="stat"><b id="sTotal">0</b><span>Inscritos</span></div>
+      <div class="stat ok"><b id="sPagos">0</b><span>Pagos</span></div>
+      <div class="stat due"><b id="sAbertos">0</b><span>Em aberto</span></div>
+      <div class="stat"><b id="sRecebido">R$ 0,00</b><span>Recebido</span><div class="bar"><i id="sBar" style="width:0"></i></div></div>
+      <div class="stat"><b id="sReceber">R$ 0,00</b><span>A receber</span></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search"><input id="busca" type="search" placeholder="Buscar por nome, CPF ou telefone" aria-label="Buscar"></div>
+      <div class="chips" role="group" aria-label="Filtro">
+        <button class="chip" data-f="todos" aria-pressed="true">Todos<small id="cTodos">0</small></button>
+        <button class="chip" data-f="pago" aria-pressed="false">Pagos<small id="cPago">0</small></button>
+        <button class="chip" data-f="aberto" aria-pressed="false">Em aberto<small id="cAberto">0</small></button>
+        <button class="chip" data-f="vencida" aria-pressed="false">Vencidas<small id="cVencida">0</small></button>
+        <button class="chip" data-f="online" aria-pressed="false">Pelo link<small id="cOnline">0</small></button>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-line" id="btnMenu" aria-haspopup="true" aria-expanded="false">Mais opções ▾</button>
+        <div class="menu" id="menu" role="menu">
+          <div class="tit">Link público</div>
+          <button data-acao="copiar">Copiar link de inscrição<small>Para mandar no grupo dos jovens</small></button>
+          <hr>
+          <div class="tit">Relatórios</div>
+          <button data-acao="xlsx">Excel completo<small>Inscrições, parcelas e resumo</small></button>
+          <button data-acao="pdf">PDF da lista<small>Respeita o filtro e a busca atuais</small></button>
+          <button data-acao="cobranca">PDF de cobrança<small>Parcelas pendentes por vencimento</small></button>
+          <hr>
+          <div class="tit">Trazer dados antigos</div>
+          <button data-acao="migrar">Importar deste navegador<small>Inscrições salvas na versão antiga (Netlify)</small></button>
+          <button data-acao="excel">Importar do Excel completo<small>Arquivo gerado pela versão antiga</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nome</th><th class="c-nasc">Nascimento</th><th class="c-cpf">CPF</th><th>Parcelas</th><th class="num">Valor</th><th class="num c-receb">Recebido</th><th>Status</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+  </div>
+</main>
+
+<!-- Definir senha (convite ou "esqueci a senha") -->
+<dialog id="dlgSenha">
+  <form method="dialog" id="formSenha" novalidate>
+    <div class="dlg-head"><h2>Crie sua senha</h2></div>
+    <div class="dlg-body">
+      <p style="margin:0">Escolha a senha que você vai usar para entrar no painel.</p>
+      <div class="field"><label for="nSenha">Nova senha</label><input id="nSenha" type="password" autocomplete="new-password" minlength="6"></div>
+      <div class="field"><label for="nSenha2">Repita a senha</label><input id="nSenha2" type="password" autocomplete="new-password"><div class="err" id="eSenha"></div></div>
+    </div>
+    <div class="dlg-foot"><button type="submit" class="btn btn-primary">Salvar senha</button></div>
+  </form>
+</dialog>
+
+<!-- Inscrição -->
+<dialog id="dlg">
+  <form method="dialog" id="form" novalidate>
+    <div class="dlg-head"><h2 id="dlgTitulo">Nova inscrição</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="dlg-body">
+      <div class="aviso info" id="avisoOnline" hidden></div>
+      <div class="field"><label for="fNome">Nome completo</label><input id="fNome" autocomplete="off" required><div class="err" id="eNome"></div></div>
+      <div class="row2">
+        <div class="field"><label for="fNasc">Data de nascimento</label><input id="fNasc" type="date"><div class="hint" id="hIdade"></div><div class="err" id="eNasc"></div></div>
+        <div class="field"><label for="fTel">WhatsApp <span class="idade">(opcional)</span></label><input id="fTel" inputmode="tel" placeholder="(85) 90000-0000"></div>
+      </div>
+      <div class="field"><label for="fCpf">CPF <span class="idade">(opcional)</span></label><input id="fCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" id="eCpf"></div></div>
+      <div class="row2">
+        <div class="field"><label for="fValor">Valor da inscrição (R$)</label><input id="fValor" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><span class="lbl">Forma de pagamento</span>
+          <div class="seg" role="group" aria-label="Forma de pagamento" id="segForma">
+            <button type="button" data-forma="avista" aria-pressed="true">À vista</button>
+            <button type="button" data-forma="parcelado" aria-pressed="false">Parcelado</button>
+          </div>
+        </div>
+      </div>
+      <div class="parcelas" id="parcelas"></div>
+      <div class="field"><label for="fObs">Observações <span class="idade">(opcional)</span></label><textarea id="fObs" rows="2"></textarea></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-danger" id="btnExcluir" hidden>Excluir</button>
+      <a class="btn btn-line" id="btnZap" hidden target="_blank" rel="noopener">WhatsApp do jovem</a>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-line" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Configuração -->
+<dialog id="dlgCfg">
+  <form method="dialog" id="formCfg" novalidate>
+    <div class="dlg-head"><h2>Configurar evento</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="dlg-body">
+      <div class="row2"><div class="field"><label for="cNome">Nome do evento</label><input id="cNome"></div><div class="field"><label for="cLocal">Local</label><input id="cLocal"></div></div>
+      <div class="row2">
+        <div class="field"><label for="cData">Primeiro dia</label><input id="cData" type="date"><div class="hint">A idade é calculada nesse dia.</div></div>
+        <div class="field"><label for="cDataFim">Último dia</label><input id="cDataFim" type="date"><div class="err" id="eDataFim"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="cValor">Valor da inscrição (R$)</label><input id="cValor" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label for="cMin">Entrada mínima ao parcelar (R$)</label><input id="cMin" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="cResp">Quem recebe a confirmação</label><input id="cResp" placeholder="Ingrid"></div>
+        <div class="field"><label for="cZap">WhatsApp de quem recebe</label><input id="cZap" inputmode="tel" placeholder="(85) 90000-0000"><div class="hint">O jovem é levado para esse número ao terminar.</div></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="cAbertas"> Inscrições pelo link abertas</label>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn btn-line" data-close>Cancelar</button><button type="submit" class="btn btn-primary">Salvar configuração</button></div>
+  </form>
+</dialog>
+
+<!-- Confirmar exclusão -->
+<dialog id="dlgDel">
+  <div class="dlg-head"><h2>Excluir inscrição?</h2></div>
+  <div class="dlg-body"><p id="delTxt" style="margin:0"></p></div>
+  <div class="dlg-foot"><button type="button" class="btn btn-line" data-close>Cancelar</button><button type="button" class="btn btn-danger" id="btnDelOk">Excluir</button></div>
+</dialog>
+
+<!-- Importação -->
+<dialog id="dlgImp">
+  <div class="dlg-head"><h2 id="impTit">Importar inscrições</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+  <div class="dlg-body"><p id="impTxt" style="margin:0"></p></div>
+  <div class="dlg-foot"><button type="button" class="btn btn-line" data-close>Cancelar</button><button type="button" class="btn btn-primary" id="btnImpOk">Importar</button></div>
+</dialog>
+
+<dialog id="dlgBanner" class="ver-banner"><form method="dialog"><button style="all:unset;cursor:zoom-out;display:block" aria-label="Fechar banner"><img src="banner.jpg" alt="Banner da Convivência de Jovens"></button></form></dialog>
+<input type="file" id="arqExcel" accept=".xlsx,.xls" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="config.js"></script>
+<script src="assets/comum.js"></script>
+<script src="assets/painel.js"></script>
+</body>
+</html>
